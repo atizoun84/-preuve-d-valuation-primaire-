@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>INT IA - Générateur d'Épreuves Primaire</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="logoapp.png">
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Générateur Primaire">
+    <meta name="description" content="Générateur d'épreuves pour l'école primaire">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #1a1a2e;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        .container {
+            max-width: 1400px;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            border: none;
+            margin-bottom: 25px;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: bold;
+        }
+        
+        .card-header h3, .card-header h4 {
+            margin: 0;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 0.2rem rgba(52,152,219,0.25);
+        }
+        
+        .btn-generate {
+            background: linear-gradient(135deg, var(--success) 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+        
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(46,204,113,0.4);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, var(--danger) 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+        }
+        
+        .btn-copy {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+        }
+        
+        .prompt-area {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            padding: 20px;
+            border-radius: 10px;
+            min-height: 550px;
+            max-height: 650px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .badge-comp {
+            background: var(--warning);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin: 2px;
+            display: inline-block;
+        }
+        
+        .section-title {
+            border-left: 4px solid var(--secondary);
+            padding-left: 12px;
+            margin: 20px 0 15px 0;
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .sub-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .concepteur-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Styles pour la section double discipline */
+        .double-discipline-section {
+            border: 2px solid var(--secondary);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #ffffff;
+        }
+        .discipline-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        /* Style pour la gestion des images */
+        .image-config {
+            background: #f0f8ff;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+            border-left: 3px solid var(--secondary);
+        }
+
+        /* PWA Install Button */
+        .install-banner {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        .install-banner:hover {
+            transform: scale(1.05);
+        }
+        .install-banner i {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body onload="chargerDonnees()">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-4">
+                <div class="concepteur-badge">
+                    <i class="fas fa-microchip"></i> INT IA / Concepteur : AMOUSSOU Atizoun Plateny | atizoun@gmail.com
+                </div>
+                <h1 class="text-white">
+                    <i class="fas fa-robot"></i> Générateur d'Épreuve Primaire
+                </h1>
+                <p class="text-white">Conception assistée par IA d'évaluations conformes au programme de l'école primaire</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-sliders-h"></i> Paramètres de l'Épreuve</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="promptForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fas fa-school"></i> Établissement</label>
+                                    <input type="text" class="form-control" id="etablissement" placeholder="Ex: École Primaire Les Coccinelles">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fas fa-calendar"></i> Année scolaire</label>
+                                    <input type="text" class="form-control" id="anneeScolaire" placeholder="Ex: 2025-2026">
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-2">
+                                <div class="col-md-4">
+                                    <label class="form-label"><i class="fas fa-tag"></i> Titre épreuve</label>
+                                    <select class="form-select" id="titreEpreuve">
+                                        <option value="ÉVALUATION FORMATIVE" selected>ÉVALUATION FORMATIVE</option>
+                                        <option value="TRAVAUX DIRIGÉS">TRAVAUX DIRIGÉS</option>     
+                                        <option value="PREMIÈRE INTERROGATION ÉCRITE">PREMIÈRE INTERROGATION ÉCRITE</option>
+                                        <option value="DEUXIÈME INTERROGATION ÉCRITE">DEUXIÈME INTERROGATION ÉCRITE</option>
+                                        <option value="PREMIER DEVOIR SURVEILLÉ">PREMIER DEVOIR SURVEILLÉ</option>
+                                        <option value="DEUXIÈME DEVOIR SURVEILLÉ">DEUXIÈME DEVOIR SURVEILLÉ</option>
+                                        <option value="ÉVALUATION DE FIN DE CYCLE">ÉVALUATION DE FIN DE CYCLE</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label"><i class="fas fa-users"></i> Classe</label>
+                                    <select class="form-select" id="classe">
+                                        <option value="CI">CI</option>
+                                        <option value="CP">CP</option>
+                                        <option value="CE1">CE1</option>
+                                        <option value="CM1">CM1</option>
+                                        <option value="CM2">CM2</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><i class="fas fa-chart-line"></i> Coefficient</label>
+                                    <input type="number" class="form-control" id="coefficient" value="1" min="1" max="5">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label"><i class="fas fa-hourglass-half"></i> Durée</label>
+                                    <input type="text" class="form-control" id="duree" placeholder="Ex: 1h30min">
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-2">
+                                <div class="col-md-12">
+                                    <label class="form-label"><i class="fas fa-book-open"></i> Matière *</label>
+                                    <select class="form-select" id="matiere" required>
+                                        <option value="FRANÇAIS">FRANÇAIS</option>
+                                        <option value="MATHS">MATHS</option>
+                                        <option value="EST">EST (Éducation Scientifique et Technologique)</option>
+                                        <option value="EDUCATION SOCIALE">ÉDUCATION SOCIALE</option>
+                                        <option value="Educ. Artist">ÉDUCATION ARTISTIQUE</option>
+                                        <option value="EPS">EPS</option>
+                                        <option value="PETIT PROJET">PETIT PROJET</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Section pour la sous-matière (visible pour certaines matières) -->
+                            <div id="sousMatiereContainer" style="display: none;">
+                                <div class="double-discipline-section">
+                                    <div class="discipline-header">
+                                        <i class="fas fa-layer-group"></i> Sous-matière / Domaine
+                                    </div>
+                                    <select class="form-select" id="sousMatiere">
+                                        <option value="">Sélectionner un domaine</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Section simple pour l'épreuve (primaire) -->
+                            <div id="simpleDisciplineContainer">
+                                <label class="form-label mt-2"><i class="fas fa-book"></i> Connaissances / Compétences visées</label>
+                                <input type="text" class="form-control" id="connaissances" placeholder="Ex: Lire des nombres, résoudre des additions, reconnaître les compléments d'objet">
+                                
+                                <label class="form-label mt-2"><i class="fas fa-globe"></i> Contexte (situation-problème)</label>
+                                <textarea class="form-control" id="contexte" rows="3" placeholder="Décrivez une histoire adaptée à l'âge des élèves, avec un problème motivant..."></textarea>
+                                
+                                <div class="row mt-2">
+                                    <div class="col-md-8">
+                                        <label class="form-label"><i class="fas fa-image"></i> Support / Indices support</label>
+                                        <input type="text" class="form-control" id="support" placeholder="Ex: Petit texte, tableau, illustration, données simples">
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-end">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="supportSchema">
+                                            <label class="form-check-label">
+                                                <i class="fas fa-chalkboard"></i> Le support comporte des schémas/figures
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Gestion des images -->
+                                <div class="image-config mt-2">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="hasImagesSimple">
+                                                <label class="form-check-label">Autoriser les images/illustrations</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6" id="imagesSimpleConfig" style="display:none;">
+                                            <label class="form-label">Nombre d'images</label>
+                                            <input type="number" class="form-control" id="nbImagesSimple" value="1" min="1" max="8">
+                                            <label class="form-label mt-2">Descriptif des images</label>
+                                            <input type="text" class="form-control" id="titresImagesSimple" placeholder="Ex: Image du marché; Schéma de la leçon">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <label class="form-label mt-2"><i class="fas fa-tasks"></i> Tâche générale</label>
+                                <textarea class="form-control" id="tache" rows="2" placeholder="Ex: Lire, écrire, calculer, résoudre, expliquer"></textarea>
+                                
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label"><i class="fas fa-layer-group"></i> Partie 1 – Mobilisation de ressources</label>
+                                        <input type="text" class="form-control" id="indicesPartie1" placeholder="Indices pour le contenu (ex: Rappels de leçons, QCM simples, Vrai/Faux)">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label"><i class="fas fa-hashtag"></i> Nombre de questions (Partie 1)</label>
+                                        <input type="number" class="form-control" id="nbQuestions1" value="3" min="1" max="8">
+                                    </div>
+                                </div>
+                                <div class="alert alert-info mt-2 small">
+                                    <i class="fas fa-info-circle"></i> Important : Les questions de la Partie 1 (Mobilisation) doivent préparer à la résolution des questions de la Partie 2.
+                                </div>
+                                
+                                <div class="row mt-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label"><i class="fas fa-puzzle-piece"></i> Partie 2 – Résolution de problème</label>
+                                        <input type="text" class="form-control" id="indicesPartie2" placeholder="Indices pour le contenu (ex: Situations complexes, calculs, rédaction courte)">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label"><i class="fas fa-hashtag"></i> Nombre de questions (Partie 2)</label>
+                                        <input type="number" class="form-control" id="nbQuestions2" value="3" min="1" max="8">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="section-title mt-3"><i class="fas fa-paint-brush"></i> Mise en forme LaTeX (Design)</h5>
+                            <div class="sub-section">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Police</label>
+                                        <select class="form-select" id="latexFont">
+                                            <option value="Latin Modern">Standard (Latin Modern)</option>
+                                            <option value="Helvetica">Helvetica / Arial</option>
+                                            <option value="Times">Times New Roman</option>
+                                            <option value="Palatino">Palatino</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Taille police</label>
+                                        <select class="form-select" id="latexFontSize">
+                                            <option value="10pt">10pt</option>
+                                            <option value="11pt">11pt</option>
+                                            <option value="12pt" selected>12pt</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Couleur accents</label>
+                                        <input type="color" class="form-control form-control-color w-100" id="latexColor" value="#2c3e50">
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Marges</label>
+                                        <input type="text" class="form-control" id="latexMarges" value="1.5cm">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Épaisseur ligne séparation</label>
+                                        <input type="text" class="form-control" id="latexRuleWidth" value="0.5pt">
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Numérotation pages</label>
+                                        <select class="form-select" id="latexPageNumber">
+                                            <option value="bottom">Bas de page</option>
+                                            <option value="top">Haut de page</option>
+                                            <option value="none" selected>Aucune</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Filigrane</label>
+                                        <select class="form-select" id="latexWatermark">
+                                            <option value="none" selected>Aucun</option>
+                                            <option value="CONFIDENTIEL">CONFIDENTIEL</option>
+                                            <option value="SESSION 2026">SESSION 2026</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-end">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="latexTwoColumns">
+                                            <label class="form-check-label">2 colonnes</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Interligne</label>
+                                        <select class="form-select" id="latexLineSpacing">
+                                            <option value="1.0">Simple</option>
+                                            <option value="1.2" selected>Aéré</option>
+                                            <option value="1.5">Double</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h5 class="section-title mt-3"><i class="fas fa-tasks"></i> Compétences évaluées</h5>
+                            <div class="sub-section">
+                                <label class="form-label">Compétences disciplinaires / transversales</label>
+                                <div id="compDisciplinaires">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Maîtrise de la communication orale et écrite" id="cd1">
+                                        <label class="form-check-label">Maîtrise de la communication orale et écrite</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Raisonnement mathématique et résolution de problèmes" id="cd2">
+                                        <label class="form-check-label">Raisonnement mathématique et résolution de problèmes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Exploration du monde et démarche scientifique" id="cd3">
+                                        <label class="form-check-label">Exploration du monde et démarche scientifique</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Capacité à s'exprimer et à créer" id="cd4">
+                                        <label class="form-check-label">Capacité à s'exprimer et à créer</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="Vivre ensemble et éducation sociale" id="cd5">
+                                        <label class="form-check-label">Vivre ensemble et éducation sociale</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Document joint -->
+                            <label class="form-label mt-2"><i class="fas fa-paperclip"></i> Document(s) joint(s)</label>
+                            <input type="text" class="form-control" id="documentJoint" placeholder="Ex: Petit texte à lire, tableau de nombres, illustration">
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-generate w-100" onclick="genererPrompt()">
+                                        <i class="fas fa-magic"></i> Générer le prompt
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-reset w-100" onclick="resetForm()">
+                                        <i class="fas fa-undo-alt"></i> Remettre à zéro
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-copy w-100" onclick="copierPrompt()">
+                                        <i class="fas fa-copy"></i> Copier le prompt
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4><i class="fas fa-code"></i> Prompt généré</h4>
+                        <small class="text-white-50">Sortie : Code LaTeX (Overleaf)</small>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="prompt-area" id="promptResult">
+                            <i class="fas fa-info-circle"></i> Remplissez les paramètres et cliquez sur "Générer le prompt"
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-info-circle"></i> Instructions</h4>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li><i class="fas fa-check-circle text-success"></i> Adapté au primaire : CI, CP, CE1, CM1, CM2</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Choix de la matière et sous-matière (Français, Maths, EST...)</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Contexte avec situation authentique et motivante</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Questions courtes, consignes simples, pas de barème</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Données numériques UNIQUEMENT dans le support</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Numérotation hiérarchique : 1-1, 1-2, 2-1, 2-2...</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Partie 1 (Mobilisation) utile pour la Partie 2 (Résolution)</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Copiez-collez le prompt dans votre IA préférée</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="installBanner" class="install-banner">
+        <i class="fas fa-download"></i>
+        <span>Installer l'application</span>
+    </div>
+    
+    <script>
+        // Mapping des sous-matières par matière
+        const sousMatieresMap = {
+            "FRANÇAIS": ["Vocab-thématique", "Communication Orale", "Expression écrite", "Lecture", "Vocabulaire", "Grammaire", "Conjugaison", "Consokenrichis", "Orthographe", "Graphisme / Ecriture"],
+            "MATHS": ["Arithmétique", "Géométrique", "Mesure", "Renforcement"],
+            "EST": ["Renforcement"],
+            "EDUCATION SOCIALE": ["Renforcement"],
+            "Educ. Artist": ["Dessin", "Chant", "Travaux manuels", "Conte", "Renforcement"],
+            "EPS": ["Renforcement"],
+            "PETIT PROJET": ["Renforcement"]
+        };
+        
+        const matiereSelect = document.getElementById('matiere');
+        const sousMatiereContainer = document.getElementById('sousMatiereContainer');
+        const sousMatiereSelect = document.getElementById('sousMatiere');
+        
+        function mettreAJourSousMatieres() {
+            const matiere = matiereSelect.value;
+            const sousMatieres = sousMatieresMap[matiere] || [];
+            if (sousMatieres.length > 0 && matiere !== "PETIT PROJET") {
+                sousMatiereContainer.style.display = 'block';
+                sousMatiereSelect.innerHTML = '<option value="">Sélectionner un domaine</option>' + 
+                    sousMatieres.map(sm => `<option value="${sm}">${sm}</option>`).join('');
+            } else {
+                sousMatiereContainer.style.display = 'none';
+                sousMatiereSelect.innerHTML = '<option value="">Aucune</option>';
+            }
+        }
+        
+        matiereSelect.addEventListener('change', mettreAJourSousMatieres);
+        
+        // Gestion des images
+        const hasImagesSimple = document.getElementById('hasImagesSimple');
+        const imagesSimpleConfig = document.getElementById('imagesSimpleConfig');
+        if(hasImagesSimple) {
+            hasImagesSimple.addEventListener('change', function() {
+                imagesSimpleConfig.style.display = this.checked ? 'block' : 'none';
+            });
+        }
+        
+        function sauvegarderDonnees() {
+            const formData = {};
+            const inputs = document.querySelectorAll('#promptForm input, #promptForm textarea, #promptForm select');
+            inputs.forEach(input => {
+                if (input.type === 'checkbox') {
+                    formData[input.id] = input.checked;
+                } else {
+                    formData[input.id] = input.value;
+                }
+            });
+            localStorage.setItem('promptData_Primaire_v2', JSON.stringify(formData));
+        }
+
+        function chargerDonnees() {
+            const savedData = localStorage.getItem('promptData_Primaire_v2');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                for (const id in formData) {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        if (el.type === 'checkbox') {
+                            el.checked = formData[id];
+                        } else {
+                            el.value = formData[id];
+                        }
+                    }
+                }
+            }
+            mettreAJourSousMatieres();
+            if(hasImagesSimple) imagesSimpleConfig.style.display = hasImagesSimple.checked ? 'block' : 'none';
+        }
+
+        document.getElementById('promptForm').addEventListener('change', sauvegarderDonnees);
+        document.getElementById('promptForm').addEventListener('input', sauvegarderDonnees);
+
+        function genererPrompt() {
+            sauvegarderDonnees();
+            const etablissement = document.getElementById('etablissement').value || "École Primaire";
+            const anneeScolaire = document.getElementById('anneeScolaire').value || "2025-2026";
+            const titreEpreuve = document.getElementById('titreEpreuve').value;
+            const classe = document.getElementById('classe').value || "CI";
+            const coefficient = document.getElementById('coefficient').value || "1";
+            const duree = document.getElementById('duree').value || "1h";
+            const matiere = document.getElementById('matiere').value;
+            const sousMatiere = document.getElementById('sousMatiere').value;
+            
+            const lFont = document.getElementById('latexFont').value;
+            const lSize = document.getElementById('latexFontSize').value;
+            const lColor = document.getElementById('latexColor').value;
+            const lMarges = document.getElementById('latexMarges').value;
+            const lRule = document.getElementById('latexRuleWidth').value;
+            const lPageNum = document.getElementById('latexPageNumber').value;
+            const lWatermark = document.getElementById('latexWatermark').value;
+            const lTwoCols = document.getElementById('latexTwoColumns').checked;
+            const lSpacing = document.getElementById('latexLineSpacing').value;
+            
+            const documentJoint = document.getElementById('documentJoint').value || "Aucun document joint";
+            
+            const competencesList = [];
+            document.querySelectorAll('#compDisciplinaires input:checked').forEach(cb => {
+                competencesList.push(cb.value);
+            });
+            const competencesTexte = competencesList.length > 0 ? competencesList.join(' \\\\ ') : "Compétences de base du cycle primaire";
+            
+            let prompt = `Tu es un expert en pédagogie du primaire. Génère une épreuve LaTeX complète pour ${classe} en ${matiere}${sousMatiere ? ' (domaine : '+sousMatiere+')' : ''}.
+--- INFORMATIONS ÉTABLISSEMENT ---
+Établissement : ${etablissement}
+Année : ${anneeScolaire}
+Titre : ${titreEpreuve}
+Classe : ${classe} | Coef. : ${coefficient} | Durée : ${duree}
+--- MISE EN FORME (OBLIGATOIRE) ---
+Document class : article, ${lSize}${lTwoCols ? ', twocolumn' : ''}, marges=${lMarges}. Police : ${lFont}, interligne : ${lSpacing}, couleur accents : ${lColor}. Numérotation pages : ${lPageNum}, filigrane : ${lWatermark !== 'none' ? lWatermark : 'aucun'}. Utiliser les packages : inputenc, fontenc, geometry, amsmath, graphicx, xcolor, lastpage, fancyhdr, enumerate, array. Aucun barème, aucun espace pour les réponses. Les données numériques sont dans le SUPPORT, pas dans les consignes. Numérotation hiérarchique : Partie 1 = 1-1,1-2... Partie 2 = 2-1,2-2...
+--- CONTENU PÉDAGOGIQUE ---
+Matière : ${matiere}${sousMatiere ? ' / Sous-matière : '+sousMatiere : ''}
+Compétences évaluées : ${competencesTexte}
+Connaissances : ${document.getElementById('connaissances').value || "Savoirs de base du programme"}
+Contexte (narratif, problématique, authentique, sobre, neutre, ouvert) : ${document.getElementById('contexte').value || "Situation adaptée aux élèves."}
+Support : ${document.getElementById('support').value || "Support simple avec données"}
+${documentJoint !== "Aucun document joint" ? "Document joint : " + documentJoint : ""}
+Tâche générale : ${document.getElementById('tache').value || "Réaliser les activités demandées"}
+Partie 1 (Mobilisation) : ${document.getElementById('indicesPartie1').value} (${document.getElementById('nbQuestions1').value} questions)
+Partie 2 (Résolution) : ${document.getElementById('indicesPartie2').value} (${document.getElementById('nbQuestions2').value} questions)
+Les questions de la Partie 1 préparent à la Partie 2.
+--- IMAGES ---
+${document.getElementById('hasImagesSimple').checked ? "Inclure "+document.getElementById('nbImagesSimple').value+" illustration(s) : "+document.getElementById('titresImagesSimple').value : "Aucune image nécessaire"}
+Génère le code LaTeX complet avec : en-tête, contexte, support, tâche, partie 1 (questions 1-1...), partie 2 (questions 2-1...). Aucun commentaire superflu. Supprime les espaces verticaux superflus (sauts de ligne inutiles) pour que le document final tienne sur le minimum de pages.`;
+
+            const resultDiv = document.getElementById('promptResult');
+            resultDiv.innerHTML = prompt.replace(/\n/g, '<br>');
+            resultDiv.classList.add('fade-in');
+            setTimeout(() => resultDiv.classList.remove('fade-in'), 300);
+        }
+        
+        function copierPrompt() {
+            const promptText = document.getElementById('promptResult').innerText;
+            navigator.clipboard.writeText(promptText).then(() => {
+                const btn = document.querySelector('.btn-copy');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copié !';
+                setTimeout(() => btn.innerHTML = originalText, 2000);
+            }).catch(() => {
+                alert('Erreur de copie');
+            });
+        }
+        
+        function resetForm() {
+            if(confirm("Réinitialiser tout le formulaire ?")) {
+                document.getElementById('promptForm').reset();
+                localStorage.removeItem('promptData_Primaire_v2');
+                document.querySelectorAll('.form-check-input').forEach(cb => cb.checked = false);
+                document.getElementById('promptResult').innerHTML = '<i class="fas fa-info-circle"></i> Formulaire réinitialisé.';
+                mettreAJourSousMatieres();
+                if(hasImagesSimple) imagesSimpleConfig.style.display = 'none';
+            }
+        }
+        
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBanner.style.display = 'flex';
+        });
+        installBanner.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBanner.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
